@@ -10,6 +10,10 @@ test_config_uses_v2_shapes() {
     const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
     if(!d.mcp?.servers?.headroom) throw new Error("mcp.servers.headroom");
     if(!d.mcp?.servers?.serena) throw new Error("mcp.servers.serena");
+    if(!d.mcp?.servers?.sculta) throw new Error("mcp.servers.sculta");
+    if(!d.mcp?.servers?.crucible) throw new Error("mcp.servers.crucible");
+    if(!d.mcp?.servers?.hyperresearch) throw new Error("mcp.servers.hyperresearch");
+    if(!d.mcp?.servers?.klad) throw new Error("mcp.servers.klad");
     if(!d.providers?.headroom) throw new Error("providers.headroom");
     if(d.mcp?.headroom) throw new Error("v1 mcp");
     if(d.provider) throw new Error("v1 provider");
@@ -36,6 +40,7 @@ test_delegate_command_is_available() {
 test_plugins_import_v2_package_only() {
   check grep -q '@opencode/plugin' "$ROOT/plugins/rtk.ts"; assert_exit 0
   check grep -q '@opencode/plugin' "$ROOT/plugins/graphify.js"; assert_exit 0
+  check grep -q '@opencode/plugin' "$ROOT/plugins/hallmark.ts"; assert_exit 0
   check grep -q '@opencode-ai/plugin' "$ROOT/config/package.json"; assert_exit 1
 }
 # npm derives a lockfile root name from the directory when package.json has no
@@ -57,7 +62,7 @@ test_delegate_lanes_are_valid() {
   ' "$ROOT/delegate/config.json"; assert_exit 0
 }
 test_vendored_skills_have_frontmatter() {
-  for s in graphify orchestrating-spec-pipelines; do
+  for s in graphify orchestrating-spec-pipelines explain-deeply explain-quickly liquid-glass; do
     check grep -q '^name:' "$ROOT/skills/$s/SKILL.md"; assert_exit 0
   done
 }

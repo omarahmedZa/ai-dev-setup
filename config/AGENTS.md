@@ -76,3 +76,69 @@ If a premise in an approved brief turns out wrong mid-run, stop the run and re-d
 corrected brief rather than discounting the output afterward.
 
 Lane map: `~/.config/delegate-skills/config.json`
+
+## Review completion policy
+When a reviewer (subagent or external) reports findings, fix every severity — Critical, Important, and Minor — before declaring the task complete. Do not defer Minor items. If a Minor genuinely cannot be fixed safely, state the concrete blocker and get explicit approval to leave it.
+
+## Antialgorithm default
+
+Every open creative choice goes through the `antialgorithm` skill before you commit to a
+direction: names, concepts, story, game mechanics, visual style, palette, composition, poster or
+page layout, UI structure, slogans, titles, taglines, and marketing copy. Do not wait for the
+user to name it. Load it with the `skill` tool (id: `antialgorithm`) and follow its workflow:
+name the average first pick, move off it for a reason taken from the project, and use `seed.py`
+or `moves.py` when the request is thin.
+
+It sets direction, not execution. Pair it with the relevant craft skill — `hallmark` for UI,
+`motionmaxxing` for motion, `pxl-pixel-art` or `klad-pixel` for sprites, and so on. Skip it only
+for code identifiers, bug fixes, choices the user has already made, and forms fixed by standing
+rules such as READMEs, commit messages, release notes, or license text.
+
+## Hallmark design policy
+For any task that creates or changes a visual interface — a website, page, landing page, UI, layout, styling, component, mockup, or prototype — use the `hallmark` skill before writing files. The skill is auto-loaded for design prompts; if it is not, load it with the `skill` tool (id: `hallmark`). Do not wait for the user to name Hallmark. For an existing design, use `/hallmark redesign <path>` or `/hallmark audit <path>`.
+
+Hallmark pages are linted automatically after each write or edit; treat every reported Floor FAIL as something to fix before continuing.
+
+## Creative, 3D & research toolchain
+
+Installed globally in `~/.agents/skills` and wired as MCP servers. Route to these before
+hand-rolling an approach:
+
+| Task | Use |
+|---|---|
+| 3D part, CAD mesh, booleans, GLB/STEP/STL/3MF, product render or blueprint | `sculta` skill + `sculta` MCP (tools `eval`, `inspect`, `tx`, `export`); CLI fallback `npx -y sculta-3d` |
+| 3D scene, lighting, path-traced still or MP4 | `build-crucible-scene` and `render-crucible-media` + `crucible` MCP (RTX 3070 GPU backend, 512 MiB) |
+| Pixel art, sprites, tiles, sprite sheets, GIFs | `pxl-pixel-art` — Node CLI at `~/.agents/skills/pxl-pixel-art/bin/pxl.js`; `klad-pixel` for craft; `spritecast` for game-ready sprites at a camera angle |
+| 2D painting or illustration | `klad` + `klad-drawing` (see klad note below) |
+| Motion graphics, launch films, promos, storyboards | `motionmaxxing`; artistic/explainer styles: `huashu-art-motion` (Chinese) |
+| UI/product anatomy sheet, redline, dimensional drawing, and its motion film | `dimensional-drawing`, `dimensional-drawing-motion` |
+| Open-ended creative choice: name, concept, style, layout, copy | `antialgorithm` — default for every open creative choice; still use `hallmark` for UI execution |
+| Deep research, literature review, cited report | `deep-research` skill + `hyperresearch` CLI/MCP |
+| Pixel-art Gaussian splats | `~/tools/pixelart-gaussiansplat` — `npm run dev` and open the printed URL |
+
+Constraints and setup facts:
+
+- `sculta`, `crucible`, and `hyperresearch` are MCP servers; their tools are loaded directly.
+  Prefer them over re-implementing mesh, 3D-render, or research logic.
+- The hyperresearch vault is per-project. The installed `deep-research` skill has an OpenCode
+  branch: run `hyperresearch init`, then `hyperresearch research "<request>"`, and use its MCP
+  tools for follow-up navigation.
+- Crucible uses the RTX 3070 through the NVIDIA Vulkan ICD and the
+  `~/.local/bin/chrome-crucible` wrapper (headless ANGLE/Vulkan). Keep `--backend gpu`; the MCP
+  server has `VK_ICD_FILENAMES` and `OIDN_DENOISE_PATH` set. Fall back to `--backend cpu` only if
+  a Chrome update breaks the hardware path.
+- huashu-art-motion needs `uv`, ffmpeg, and Playwright Chromium; motionmaxxing needs Node 22+,
+  Python 3, ffmpeg, and Chrome. All of these are installed (Playwright Chromium is cached in
+  `~/.cache/ms-playwright`).
+- `spritecast` drawing needs `OPENAI_API_KEY`; 3D-guided characters also need `TRIPO_API_KEY`.
+  Its venv and browser are set up at `~/.cache/spritecast/venv` (guides and the free trial work now).
+  motionmaxxing voice/music needs `ELEVENLABS_API_KEY`. Keys, when present, live in
+  `~/.config/opencode/keys.env` (mode 600). Before a skill that needs one, run
+  `set -a; . ~/.config/opencode/keys.env; set +a`; if a value is empty, ask the user to fill it.
+  Never invent or print keys.
+- klad is installed at `~/.local/bin/klad` (CLI + editor + `klad` MCP with 7 tools, v1.0.2); the
+  `klad`, `klad-drawing`, and `klad-pixel` skills can call it directly. `klad open <bundle>`
+  launches the editor; there is also a desktop entry. Rebuild with `~/tools/klad/build-klad.sh`.
+- antialgorithm's core scripts (`seed.py`, `moves.py`) are stdlib-only. Its optional `check.py`
+  needs numpy, Pillow, and cairosvg; install them only when that check is requested.
+

@@ -522,8 +522,15 @@ doctor_config_jsonc() {
     }
     const get = (obj, path) =>
       path.split(".").reduce((cur, key) => (cur == null ? undefined : cur[key]), obj);
-    const missing = ["mcp.servers.headroom", "mcp.servers.serena", "providers.headroom"]
-      .filter((path) => !get(cfg, path));
+    const missing = [
+      "mcp.servers.headroom",
+      "mcp.servers.serena",
+      "mcp.servers.sculta",
+      "mcp.servers.crucible",
+      "mcp.servers.hyperresearch",
+      "mcp.servers.klad",
+      "providers.headroom",
+    ].filter((path) => !get(cfg, path));
     if (missing.length > 0) {
       console.error("missing: " + missing.join(", "));
       process.exit(1);

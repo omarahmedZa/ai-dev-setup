@@ -18,8 +18,8 @@ Payload copied into `~/.config/opencode/`:
 | `config/cli.json` | `~/.config/opencode/cli.json` |
 | `config/AGENTS.md` | `~/.config/opencode/AGENTS.md` |
 | `config/package.json`, `config/package-lock.json` | `~/.config/opencode/` |
-| `plugins/*` (for example `rtk.ts`, `graphify.js`) | `~/.config/opencode/plugins/` |
-| `skills/*` (vendored `graphify`, `orchestrating-spec-pipelines`) | `~/.config/opencode/skills/` |
+| `plugins/*` (for example `rtk.ts`, `graphify.js`, `hallmark.ts`) | `~/.config/opencode/plugins/` |
+| `skills/*` (vendored `graphify`, `orchestrating-spec-pipelines`, `explain-deeply`, `explain-quickly`, `liquid-glass`) | `~/.config/opencode/skills/` |
 | `commands/*` (for example `delegate.md`) | `~/.config/opencode/commands/` |
 | `delegate/config.json` | `~/.config/delegate-skills/config.json` |
 
@@ -44,6 +44,12 @@ Other steps:
 - **Delegate lanes** from `delegate/config.json`, each with an `opencode`
   implementer and a model per lane.
 
+The installed `opencode.jsonc` also wires MCP servers: `headroom` and `serena`
+from the tools above, plus the optional personal toolchain documented under
+[Optional toolchain](#optional-toolchain). Machine paths use OpenCode's
+`{env:HOME}` variable substitution, so the tracked config never hardcodes a
+home directory.
+
 ## Requirements
 
 - `bash` 4.4 or newer and `curl` on `PATH`.
@@ -54,16 +60,15 @@ Other steps:
   installers. On a fresh machine `--config-only` still needs network access for
   `npx skills add`; once all three skill trees are present, a plain rerun
   installs nothing from the network.
-- GitHub credentials for this **private** repository, established *before*
-  cloning: run `gh auth login` (choose GitHub.com → HTTPS) or register an SSH
-  key and use the SSH URL. `gh` (https://cli.github.com/) also provides
-  `gh repo clone` for the primary quick-start path.
+- GitHub credentials established *before* cloning so pushes work: run
+  `gh auth login` (choose GitHub.com → HTTPS) or register an SSH key and use
+  the SSH URL. `gh` (https://cli.github.com/) also provides `gh repo clone` for
+  the primary quick-start path.
 
 ## Quick start
 
-The repository is private, so authenticate to GitHub **before** cloning.
-`gh auth login` establishes HTTPS credentials that `gh repo clone` and later
-`git push` calls can use:
+Authenticate to GitHub **before** cloning so `gh repo clone` and later
+`git push` calls work. `gh auth login` establishes the HTTPS credentials:
 
 ```sh
 gh auth login                        # GitHub.com -> HTTPS; authenticate once
@@ -142,6 +147,29 @@ for you. `/delegate` loads the `opencode-delegate` skill, writes the brief, show
 it for approval, dispatches the worker, reviews the diff, and commits only
 verified work.
 
+## Optional toolchain
+
+`config/opencode.jsonc` also defines MCP servers for the personal creative and
+research toolchain. Install only the ones you use: a missing command makes that
+one MCP server fail to start, but it does not affect the rest of the setup.
+
+| MCP server | Provides | Setup |
+| --- | --- | --- |
+| `sculta` | 3D/CAD meshes, booleans, GLB/STEP/STL/3MF export | none; runs via `npx -y -p sculta-3d sculta-mcp` |
+| `crucible` | 3D scenes, lighting, path-traced stills and MP4 | runs via `npx -y -p @codepawlhq/crucible`; needs an NVIDIA Vulkan ICD, `~/.local/bin/chrome-crucible`, and the OIDN denoiser under `~/.local/share/oidn/` |
+| `hyperresearch` | research vaults, cited reports | `uv tool install hyperresearch` |
+| `klad` | 2D painting/animation bundles and editor | build from https://github.com/klad-app/klad and install `klad` on `PATH` |
+
+The `crucible` entry sets `VK_ICD_FILENAMES` and `OIDN_DENOISE_PATH` for the
+machine this repo was captured from. Adjust those values for a different GPU or
+OIDN layout. Its `chrome-crucible` wrapper is a small script that launches
+Chrome with `--use-angle=vulkan --enable-features=Vulkan` for headless WebGL2.
+
+The wider skill library those tools reference lives in `~/.agents/skills` and
+is installed separately with `npx skills add` from each upstream repository.
+This repo vendors only the skills under `skills/` (the five listed above) plus
+the delegation skills that `install.sh` pulls from `amElnagdy/delegate-skills`.
+
 ## What is never installed
 
 This repository is not a secrets store and never reads, prints, or copies
@@ -186,7 +214,8 @@ Checks:
 2. `opencode.jsonc`, `cli.json`, and `AGENTS.md` exist under
    `~/.config/opencode/`.
 3. `opencode.jsonc` parses as JSON and contains `mcp.servers.headroom`,
-   `mcp.servers.serena`, and `providers.headroom`.
+   `mcp.servers.serena`, `mcp.servers.sculta`, `mcp.servers.crucible`,
+   `mcp.servers.hyperresearch`, `mcp.servers.klad`, and `providers.headroom`.
 4. `~/.config/opencode/node_modules/@opencode/plugin` exists.
 5. No path under `~/.config/opencode/` or `~/.config/delegate-skills/` is
    group- or world-writable.

@@ -18,6 +18,56 @@
           "--project-from-cwd", "--context", "agent",
           "--open-web-dashboard", "False"
         ]
+      },
+      "sculta": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "-p",
+          "sculta-3d",
+          "sculta-mcp"
+        ]
+      },
+      "crucible": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "-p",
+          "@codepawlhq/crucible",
+          "crucible-mcp",
+          "--backend",
+          "gpu",
+          "--memory",
+          "512",
+          "--jobs",
+          "{env:HOME}/.local/share/crucible/jobs",
+          "--assets",
+          "{env:HOME}/.local/share/crucible/assets",
+          "--browser",
+          "{env:HOME}/.local/bin/chrome-crucible"
+        ],
+        "environment": {
+          "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/nvidia_icd.json",
+          "OIDN_DENOISE_PATH": "{env:HOME}/.local/share/oidn/oidn-2.5.1.x86_64.linux/bin/oidnDenoise"
+        }
+      },
+      "hyperresearch": {
+        "type": "local",
+        "command": [
+          "{env:HOME}/.local/bin/hyperresearch",
+          "mcp"
+        ]
+      },
+      "klad": {
+        "type": "local",
+        "command": [
+          "{env:HOME}/.local/bin/klad",
+          "mcp",
+          "--root",
+          "{env:HOME}/Documents"
+        ]
       }
     }
   },

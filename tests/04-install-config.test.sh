@@ -8,7 +8,9 @@ test_config_only_installs_every_payload_file() {
            skills/graphify/SKILL.md skills/orchestrating-spec-pipelines/SKILL.md \
            skills/explain-deeply/SKILL.md skills/explain-quickly/SKILL.md \
            skills/liquid-glass/SKILL.md \
-           commands/delegate.md; do
+           agents/egm.md agents/egm-zoom-out.md commands/egm-review.md \
+           egm/skills/egm-review/SKILL.md egm/agents/zoom_out.md \
+           egm/resources/execution_instructions.md egm/docs/harnesses.md; do
     assert_file_exists "$HOME/.config/opencode/$p"
   done
   assert_file_exists "$HOME/.config/delegate-skills/config.json"

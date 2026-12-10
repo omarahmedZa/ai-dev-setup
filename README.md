@@ -20,7 +20,9 @@ Payload copied into `~/.config/opencode/`:
 | `config/package.json`, `config/package-lock.json` | `~/.config/opencode/` |
 | `plugins/*` (for example `rtk.ts`, `graphify.js`, `hallmark.ts`) | `~/.config/opencode/plugins/` |
 | `skills/*` (vendored `graphify`, `orchestrating-spec-pipelines`, `explain-deeply`, `explain-quickly`, `liquid-glass`) | `~/.config/opencode/skills/` |
-| `commands/*` (for example `delegate.md`) | `~/.config/opencode/commands/` |
+| `agents/*` (EGM orchestrator and read-only reviewer agents) | `~/.config/opencode/agents/` |
+| `egm/*` (vendored Elephant-Goldfish Model bundle) | `~/.config/opencode/egm/` |
+| `commands/*` (for example `delegate.md`, `egm-review.md`) | `~/.config/opencode/commands/` |
 | `delegate/config.json` | `~/.config/delegate-skills/config.json` |
 
 Other steps:
@@ -147,6 +149,32 @@ for you. `/delegate` loads the `opencode-delegate` skill, writes the brief, show
 it for approval, dispatches the worker, reviews the diff, and commits only
 verified work.
 
+## Elephant-Goldfish Model (EGM)
+
+`egm/` vendors the [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model)
+plugin (version 0.2.0, upstream commit `449cda0`): eight skills, ten reviewer
+personas, and the shared standards they read. The upstream OpenCode adapter
+targets V1 only, so this repository ships a small V2 adapter instead:
+
+- `agents/egm.md` is a primary orchestrator that may launch only EGM reviewers.
+- `agents/egm-*.md` are subagents with read-only permissions (no shell, edits,
+  grep, or MCP reads) that read their canonical persona from the bundle.
+- `config/opencode.jsonc` registers the bundle's skills through its `skills`
+  array, and `commands/egm-*.md` exposes one slash command per skill.
+
+```text
+/egm-brainstorm Add webhook delivery to this project.
+/egm-draft
+/egm-review docs/designs/webhooks.md
+/egm-drift-report docs/designs/
+```
+
+The adapter uses direct reviewer dispatch instead of the upstream
+`egm-synthesizer`, because V2 subagents do not nest by default. Reviewers still
+get fresh contexts; the orchestrator writes the stage reports and preserves
+every approval gate. Select `egm` when you want its restricted permissions
+outside these commands.
+
 ## Optional toolchain
 
 `config/opencode.jsonc` also defines MCP servers for the personal creative and
@@ -215,19 +243,23 @@ Checks:
    `~/.config/opencode/`.
 3. `opencode.jsonc` parses as JSON and contains `mcp.servers.headroom`,
    `mcp.servers.serena`, `mcp.servers.sculta`, `mcp.servers.crucible`,
-   `mcp.servers.hyperresearch`, `mcp.servers.klad`, and `providers.headroom`.
+   `mcp.servers.hyperresearch`, `mcp.servers.klad`, `providers.headroom`, and
+   the `~/.config/opencode/egm/skills` entry in `skills`.
 4. `~/.config/opencode/node_modules/@opencode/plugin` exists.
 5. No path under `~/.config/opencode/` or `~/.config/delegate-skills/` is
    group- or world-writable.
 6. `~/.agents/skills/opencode-delegate/SKILL.md` and
    `~/.agents/skills/delegate-setup/SKILL.md` exist.
-7. `~/.config/delegate-skills/config.json` parses, defines at least one lane,
+7. The EGM bundle is installed: `egm/skills/egm-review/SKILL.md`,
+   `egm/resources/execution_instructions.md`, `egm/agents/zoom_out.md`, and
+   `agents/egm.md` exist.
+8. `~/.config/delegate-skills/config.json` parses, defines at least one lane,
    and every lane names an implementer.
-8. `rtk rewrite "git status"` emits `rtk git status` (the exit status is ignored,
+9. `rtk rewrite "git status"` emits `rtk git status` (the exit status is ignored,
    because rtk exits 3 when no global hook is installed).
-9. Port 8787 is listening — only with `--with-headroom` (skipped when `ss` is
-   unavailable).
-10. `opencode debug paths config` resolves to the OpenCode config directory
+10. Port 8787 is listening — only with `--with-headroom` (skipped when `ss` is
+    unavailable).
+11. `opencode debug paths config` resolves to the OpenCode config directory
     (`~/.config/opencode` by default; `$XDG_CONFIG_HOME` is honored).
 
 ## Update flow
@@ -256,6 +288,26 @@ cp -R ~/.config/opencode/skills/graphify/. skills/graphify/
 Review the diff and commit. The copy includes `.graphify_version`, so the
 version marker tracks the CLI automatically; also check `git status` for files
 the new release removed, since `cp` does not delete them.
+
+## Refreshing the vendored EGM bundle
+
+Check out the upstream commit you want, then replace the five bundle trees and
+the four root files. Do not copy `.git`, the harness-specific plugin folders, or
+the upstream `adapters/` directory.
+
+```sh
+git clone https://github.com/google/elephant-goldfish-model /tmp/egm
+git -C /tmp/egm checkout <commit>
+rm -rf egm
+mkdir egm
+cp -R /tmp/egm/{skills,agents,resources,docs,assets} egm/
+cp /tmp/egm/{plugin.json,LICENSE,README.md,TESTING.md} egm/
+```
+
+Review the diff for new skills or personas. Add a matching `commands/egm-*.md`
+and `agents/egm-*.md` adapter for any new skill or reviewer, and update the
+upstream commit in this README. The V2 adapter keeps reviewer permissions
+read-only; do not copy the V1 `permission` or `task` shapes.
 
 ## If `npx skills add` changes
 

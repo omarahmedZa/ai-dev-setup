@@ -77,6 +77,20 @@ corrected brief rather than discounting the output afterward.
 
 Lane map: `~/.config/delegate-skills/config.json`
 
+## Elephant-Goldfish Model (EGM)
+
+Use the EGM skills for design briefs and document reviews. The bundle lives at
+`~/.config/opencode/egm`; the `/egm-*` commands run the `egm` orchestrator.
+
+- `/egm-brainstorm` → `/egm-draft` → `/egm-review` is the main path.
+- A Goldfish review needs fresh reviewer contexts. Dispatch the read-only
+  `egm-*` subagents with the `subagent` tool and pass only the task, target,
+  standard, and reading list. Never simulate reviewers in the parent context.
+- The V2 adapter uses direct dispatch instead of `egm-synthesizer`; the
+  orchestrator writes each stage report and preserves every approval gate.
+- Use `/egm-drift-report` to compare checked-in docs with code, and
+  `/egm-lite` for small revisions or bug fixes.
+
 ## Review completion policy
 When a reviewer (subagent or external) reports findings, fix every severity — Critical, Important, and Minor — before declaring the task complete. Do not defer Minor items. If a Minor genuinely cannot be fixed safely, state the concrete blocker and get explicit approval to leave it.
 

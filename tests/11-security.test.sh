@@ -298,7 +298,7 @@ test_no_absolute_home_paths_in_tracked_files() {
   assert_exit 0
 
   local matches
-  matches=$(cd "$ROOT" && printf '%s\n' "$OUT" | grep -v '^docs/' | tr '\n' '\0' \
+  matches=$(cd "$ROOT" && printf '%s\n' "$OUT" | grep -v -E '^(docs|egm/docs)/' | tr '\n' '\0' \
     | xargs -0 -r grep -IHnE -- "$pattern" 2>/dev/null || true)
   matches=$(printf '%s\n' "$matches" | grep -vF -- '(home|Users|root)' || true)
   if [[ -n "$matches" ]]; then

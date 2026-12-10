@@ -88,7 +88,7 @@ check_node() {
 
 check_payload() {
   local dir
-  for dir in config plugins skills commands delegate; do
+  for dir in config plugins skills commands agents egm delegate; do
     if [[ ! -d "$ROOT/$dir" ]]; then
       die "not a complete checkout: $ROOT/$dir is missing"
     fi
@@ -364,7 +364,8 @@ build_file_map() {
   local src
   while IFS= read -r src; do
     FILE_MAP+=("$src|$CFG/${src#"$ROOT"/}")
-  done < <(find "$ROOT/plugins" "$ROOT/skills" "$ROOT/commands" -type f -print | LC_ALL=C sort)
+  done < <(find "$ROOT/plugins" "$ROOT/skills" "$ROOT/commands" \
+                "$ROOT/agents" "$ROOT/egm" -type f -print | LC_ALL=C sort)
 }
 
 install_all() {
@@ -535,6 +536,11 @@ doctor_config_jsonc() {
       console.error("missing: " + missing.join(", "));
       process.exit(1);
     }
+    const skills = Array.isArray(cfg.skills) ? cfg.skills : [];
+    if (!skills.includes("~/.config/opencode/egm/skills")) {
+      console.error("missing skills entry: ~/.config/opencode/egm/skills");
+      process.exit(1);
+    }
   ' "$CFG/opencode.jsonc"
 }
 
@@ -559,6 +565,22 @@ doctor_skills() {
   local dir missing=()
   for dir in "$HOME/.agents/skills/opencode-delegate" "$HOME/.agents/skills/delegate-setup"; do
     [[ -f "$dir/SKILL.md" ]] || missing+=("$dir/SKILL.md")
+  done
+  if (( ${#missing[@]} > 0 )); then
+    printf 'missing: %s\n' "${missing[*]}"
+    return 1
+  fi
+}
+
+# doctor_egm: the vendored EGM bundle, its reviewer personas, and the V2
+# orchestrator agent must be present.
+doctor_egm() {
+  local file missing=()
+  for file in "$CFG/egm/skills/egm-review/SKILL.md" \
+              "$CFG/egm/resources/execution_instructions.md" \
+              "$CFG/egm/agents/zoom_out.md" \
+              "$CFG/agents/egm.md"; do
+    [[ -f "$file" ]] || missing+=("$file")
   done
   if (( ${#missing[@]} > 0 )); then
     printf 'missing: %s\n' "${missing[*]}"
@@ -642,6 +664,7 @@ doctor() {
   check "plugin deps" doctor_plugin_deps
   check "permissions" doctor_permissions
   check "delegate skills" doctor_skills
+  check "egm bundle" doctor_egm
   check "delegate lanes" doctor_lanes
   check "rtk rewrite" doctor_rtk_rewrite
 

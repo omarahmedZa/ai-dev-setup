@@ -15,17 +15,22 @@ test_config_uses_v2_shapes() {
     if(!d.mcp?.servers?.hyperresearch) throw new Error("mcp.servers.hyperresearch");
     if(!d.mcp?.servers?.klad) throw new Error("mcp.servers.klad");
     if(!d.providers?.headroom) throw new Error("providers.headroom");
+    if(!Array.isArray(d.skills) || !d.skills.includes("~/.config/opencode/egm/skills"))
+      throw new Error("skills entry");
     if(d.mcp?.headroom) throw new Error("v1 mcp");
     if(d.provider) throw new Error("v1 provider");
   ' "$ROOT/config/opencode.jsonc"; assert_exit 0
 }
 test_payload_has_no_absolute_home_paths() {
   local dir
-  for dir in config plugins skills commands delegate; do
+  for dir in config plugins skills commands agents egm delegate; do
     check test -d "$ROOT/$dir"; assert_exit 0
   done
-  check bash -c '! grep -RE "/(home|Users|root)/" "$@"' _ \
-    "$ROOT/config" "$ROOT/plugins" "$ROOT/skills" "$ROOT/commands" "$ROOT/delegate"
+  # The vendored EGM docs quote upstream examples that contain /Users/ paths;
+  # configuration and skill text must stay portable.
+  check bash -c '! grep -RE --exclude-dir=docs "/(home|Users|root)/" "$@"' _ \
+    "$ROOT/config" "$ROOT/plugins" "$ROOT/skills" "$ROOT/commands" \
+    "$ROOT/agents" "$ROOT/egm" "$ROOT/delegate"
   assert_exit 0
 }
 
@@ -65,4 +70,20 @@ test_vendored_skills_have_frontmatter() {
   for s in graphify orchestrating-spec-pipelines explain-deeply explain-quickly liquid-glass; do
     check grep -q '^name:' "$ROOT/skills/$s/SKILL.md"; assert_exit 0
   done
+}
+
+test_egm_bundle_is_complete() {
+  local skill agent
+  for skill in egm-bootstrap egm-brainstorm egm-draft egm-drift-report \
+               egm-lite egm-resolve egm-review egm-review-loop; do
+    check grep -q '^name:' "$ROOT/egm/skills/$skill/SKILL.md"; assert_exit 0
+  done
+  for agent in bootstrap_orchestrator codebase_details comprehension design_critic \
+               implementation_readiness inventive_catalyst structural style synthesizer zoom_out; do
+    check test -f "$ROOT/egm/agents/$agent.md"; assert_exit 0
+  done
+  check test -f "$ROOT/egm/resources/execution_instructions.md"; assert_exit 0
+  check test -f "$ROOT/agents/egm.md"; assert_exit 0
+  check test -f "$ROOT/agents/egm-zoom-out.md"; assert_exit 0
+  check test -f "$ROOT/commands/egm-review.md"; assert_exit 0
 }

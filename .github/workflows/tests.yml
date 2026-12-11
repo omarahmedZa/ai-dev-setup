@@ -15,9 +15,9 @@ jobs:
         with:
           node-version: 20
       - name: Lint shell scripts
-        run: shellcheck -S warning install.sh tests/*.sh
+        run: shellcheck -S warning install.sh tests/*.sh scripts/*.sh
       - name: Check shell syntax
-        run: bash -n install.sh tests/*.sh
+        run: bash -n install.sh tests/*.sh scripts/*.sh
       - name: Run tests
         run: ./tests/run.sh
 

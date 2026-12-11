@@ -37,9 +37,13 @@ Other steps:
   `~/.config/opencode`, gated on a missing `node_modules/@opencode/plugin` or a
   changed `package-lock.json` hash (stamped in `~/.config/opencode/.lockhash`).
 - **Delegation skills** via `npx --yes skills add`: `amElnagdy/delegate-skills`
-  (20 skills) and `vercel-labs/skills@find-skills`, installed globally under
+  (22 skills) and `vercel-labs/skills@find-skills`, installed globally under
   `~/.agents/skills/`. When all three expected skill trees already exist and
   `--force` is not set, this step is skipped and prints `skills up to date`.
+- **Full skill library** with `--with-skill-library`: every external source in
+  `references/catalog.json` (creative, 3D, research, writing, and the klad
+  skills). The same work is available as
+  `./scripts/install-skill-library.sh`.
 - **Stale cleanup**: an old `~/.config/opencode/opencode.json` (the V1 file that
   could re-merge conflicting settings) and `opencode.jsonc.headroom-backup` are
   backed up and removed.
@@ -102,6 +106,7 @@ actions without touching disk.
 | `--force` | Overwrite destinations that differ from the repository. A backup is still taken first. |
 | `--config-only` | Skip binary installation; still do config, plugins, npm install, skills, and delegation lanes. |
 | `--with-headroom` | After the config install, run `headroom deploy --target opencode --port 8787`, then re-assert the repository `opencode.jsonc` so the repo version always wins. A deploy failure only warns. |
+| `--with-skill-library` | Install every external skill in `references/catalog.json` (the creative, 3D, research, and writing library). Idempotent; combine with `--force` to refresh sources. |
 | `--doctor` | Run checks only, print `PASS`/`FAIL` lines, and exit non-zero if any check fails. |
 | `--help`, `-h` | Print usage and exit. |
 
@@ -175,6 +180,24 @@ get fresh contexts; the orchestrator writes the stage reports and preserves
 every approval gate. Select `egm` when you want its restricted permissions
 outside these commands.
 
+## Skill, MCP, and plugin references
+
+[`references/`](references/README.md) is the index of everything this setup
+uses. [`references/catalog.json`](references/catalog.json) lists every skill
+source, MCP server, and plugin; [`references/README.md`](references/README.md)
+is the readable view with prerequisites.
+
+```sh
+./scripts/install-skill-library.sh --check   # report missing skills
+./scripts/install-skill-library.sh           # install missing skills
+./scripts/install-skill-library.sh --force   # refresh every source
+```
+
+The base install provisions the vendored skills and the delegation support
+skills. The wider library is opt-in because some sources are large
+(`spritecast`, `huashu-art-motion`, `motionmaxxing`). Use
+`./install.sh --with-skill-library` to install it in the same run.
+
 ## Optional toolchain
 
 `config/opencode.jsonc` also defines MCP servers for the personal creative and
@@ -223,6 +246,8 @@ The installer prints these at the end of a real run:
    relevant with `--with-headroom`).
 3. `gh auth login` — authenticate GitHub if you did not already do so before
    cloning (the primary quick start does); needed for HTTPS pushes.
+4. `./scripts/install-skill-library.sh` — install the full external skill
+   library if you did not use `--with-skill-library`.
 
 ## Doctor
 
@@ -329,7 +354,7 @@ Then re-run `./install.sh --doctor`; it verifies
 
 ```sh
 ./tests/run.sh                  # full test suite (fake HOME under the temp dir)
-shellcheck install.sh tests/*.sh
+shellcheck install.sh tests/*.sh scripts/*.sh
 ```
 
 The tests fake `HOME` so they never touch a real `~/.config/opencode`.

@@ -16,6 +16,37 @@ test_find_skills_installs() {
   assert_file_exists "$HOME/.agents/skills/find-skills/SKILL.md"
 }
 
+test_with_skill_library_installs_catalog() {
+  new_sandbox; run_install --config-only --with-skill-library --force
+  assert_exit 0
+  assert_file_contains "$TEST_LOG" "Nutlope/hallmark"
+  assert_file_contains "$TEST_LOG" "wrong-nebula/sculta"
+  assert_file_exists "$HOME/.agents/skills/hallmark/SKILL.md"
+  assert_file_exists "$HOME/.agents/skills/antialgorithm/SKILL.md"
+  assert_file_exists "$HOME/.agents/skills/klad/SKILL.md"
+}
+
+test_with_skill_library_dry_run_plans_only() {
+  new_sandbox; run_install --config-only --with-skill-library --dry-run
+  assert_exit 0
+  assert_contains "$OUT" "would run: npx"
+  assert_contains "$OUT" "Nutlope/hallmark"
+  assert_file_missing "$HOME/.agents/skills/hallmark"
+}
+
+test_skill_library_check_reports_missing_then_clean() {
+  new_sandbox
+  check bash "$ROOT/scripts/install-skill-library.sh" --check
+  assert_exit 1
+  assert_contains "$OUT" "missing"
+
+  run_install --config-only --with-skill-library --force
+  assert_exit 0
+  check bash "$ROOT/scripts/install-skill-library.sh" --check
+  assert_exit 0
+  assert_contains "$OUT" "all catalog skills are installed"
+}
+
 test_skills_failure_is_reported() {
   new_sandbox
   printf '#!/bin/sh\nexit 1\n' > "$SANDBOX/failnpx"

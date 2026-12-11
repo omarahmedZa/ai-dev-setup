@@ -23,7 +23,7 @@ test_config_uses_v2_shapes() {
 }
 test_payload_has_no_absolute_home_paths() {
   local dir
-  for dir in config plugins skills commands agents egm delegate; do
+  for dir in config plugins skills commands agents egm references scripts delegate; do
     check test -d "$ROOT/$dir"; assert_exit 0
   done
   # The vendored EGM docs quote upstream examples that contain /Users/ paths;
@@ -70,6 +70,23 @@ test_vendored_skills_have_frontmatter() {
   for s in graphify orchestrating-spec-pipelines explain-deeply explain-quickly liquid-glass; do
     check grep -q '^name:' "$ROOT/skills/$s/SKILL.md"; assert_exit 0
   done
+}
+
+test_catalog_covers_external_skills() {
+  check node -e '
+    const fs=require("fs");
+    const c=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+    const ext=c.skills?.external;
+    if(!Array.isArray(ext)||ext.length===0) throw new Error("skills.external");
+    for(const e of ext){
+      if(!e.source||!Array.isArray(e.skills)||e.skills.length===0)
+        throw new Error("bad source "+JSON.stringify(e.source));
+    }
+    for(const key of ["mcp","plugins"]){
+      if(!Array.isArray(c[key])||c[key].length===0) throw new Error(key);
+    }
+  ' "$ROOT/references/catalog.json"; assert_exit 0
+  check test -x "$ROOT/scripts/install-skill-library.sh"; assert_exit 0
 }
 
 test_egm_bundle_is_complete() {

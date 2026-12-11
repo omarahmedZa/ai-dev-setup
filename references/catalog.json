@@ -1,0 +1,261 @@
+{
+  "$comment": "Catalog of every skill, MCP server, and local plugin this setup uses. Vendored entries ship in this repository; external entries are installed by scripts/install-skill-library.sh.",
+  "skills": {
+    "vendored": [
+      {
+        "name": "graphify",
+        "path": "skills/graphify",
+        "source": "graphify CLI (graphify install --platform opencode)",
+        "note": "Refresh with the vendored graphify CLI."
+      },
+      {
+        "name": "orchestrating-spec-pipelines",
+        "path": "skills/orchestrating-spec-pipelines",
+        "source": "vendored",
+        "note": "Spec pipeline orchestration."
+      },
+      {
+        "name": "explain-deeply",
+        "path": "skills/explain-deeply",
+        "source": "omarahmedZa/explain-well (vendored)",
+        "note": "Long-form explanation workflow."
+      },
+      {
+        "name": "explain-quickly",
+        "path": "skills/explain-quickly",
+        "source": "omarahmedZa/explain-well (vendored)",
+        "note": "Short answer workflow."
+      },
+      {
+        "name": "liquid-glass",
+        "path": "skills/liquid-glass",
+        "source": "omarahmedZa/liquid-glass-skill (vendored)",
+        "note": "Apple Liquid Glass design and implementation."
+      },
+      {
+        "name": "egm-bootstrap",
+        "path": "egm/skills/egm-bootstrap",
+        "source": "google/elephant-goldfish-model (vendored)",
+        "note": "EGM README contracts; bundle is installed with the setup."
+      },
+      {
+        "name": "egm-brainstorm",
+        "path": "egm/skills/egm-brainstorm",
+        "source": "google/elephant-goldfish-model (vendored)",
+        "note": "EGM ideation and concepts brief."
+      },
+      {
+        "name": "egm-draft",
+        "path": "egm/skills/egm-draft",
+        "source": "google/elephant-goldfish-model (vendored)",
+        "note": "EGM design drafting."
+      },
+      {
+        "name": "egm-drift-report",
+        "path": "egm/skills/egm-drift-report",
+        "source": "google/elephant-goldfish-model (vendored)",
+        "note": "EGM document/code drift check."
+      },
+      {
+        "name": "egm-lite",
+        "path": "egm/skills/egm-lite",
+        "source": "google/elephant-goldfish-model (vendored)",
+        "note": "Small EGM iterations."
+      },
+      {
+        "name": "egm-resolve",
+        "path": "egm/skills/egm-resolve",
+        "source": "google/elephant-goldfish-model (vendored)",
+        "note": "EGM review finding resolution."
+      },
+      {
+        "name": "egm-review",
+        "path": "egm/skills/egm-review",
+        "source": "google/elephant-goldfish-model (vendored)",
+        "note": "Five-stage Goldfish review."
+      },
+      {
+        "name": "egm-review-loop",
+        "path": "egm/skills/egm-review-loop",
+        "source": "google/elephant-goldfish-model (vendored)",
+        "note": "Configured EGM reviewer loops."
+      }
+    ],
+    "external": [
+      {
+        "source": "amElnagdy/delegate-skills",
+        "skills": [
+          "agy-delegate",
+          "aider-delegate",
+          "claude-delegate",
+          "cline-delegate",
+          "codex-delegate",
+          "commandcode-delegate",
+          "copilot-delegate",
+          "cursor-delegate",
+          "delegate-setup",
+          "devin-delegate",
+          "grok-delegate",
+          "kimi-delegate",
+          "mcode-delegate",
+          "muse-delegate",
+          "omp-delegate",
+          "opencode-delegate",
+          "pi-delegate",
+          "qoder-delegate",
+          "trae-delegate",
+          "vibe-delegate",
+          "warp-delegate",
+          "zcode-delegate"
+        ],
+        "description": "Delegation lanes and /delegate support."
+      },
+      {
+        "source": "vercel-labs/skills",
+        "skills": ["find-skills"],
+        "description": "Discover and install other skills."
+      },
+      {
+        "source": "mankidev/antialgorithm",
+        "skills": ["antialgorithm"],
+        "description": "Reject the average first creative choice."
+      },
+      {
+        "source": "Nutlope/hallmark",
+        "skills": ["hallmark"],
+        "description": "Design floor and lint hook used by plugins/hallmark.ts."
+      },
+      {
+        "source": "codepawl/crucible",
+        "skills": ["build-crucible-scene", "render-crucible-media"],
+        "description": "3D scene building and media rendering for the crucible MCP."
+      },
+      {
+        "source": "jordan-gibbs/hyperresearch",
+        "skills": ["deep-research"],
+        "description": "Cited research reports for the hyperresearch MCP."
+      },
+      {
+        "source": "enesozturk/dimensional-drawing",
+        "skills": ["dimensional-drawing", "dimensional-drawing-motion"],
+        "description": "Product anatomy, redline, and motion sheets."
+      },
+      {
+        "source": "alchaincyf/huashu-art-motion",
+        "skills": ["huashu-art-motion"],
+        "description": "Art and explainer animation styles."
+      },
+      {
+        "source": "Tejashmakwana/motionmaxxing",
+        "skills": ["motionmaxxing"],
+        "description": "Launch films, promos, and motion graphics."
+      },
+      {
+        "source": "uilianks/pxl",
+        "skills": ["pxl-pixel-art"],
+        "description": "Pixel-art sprite and tile generator."
+      },
+      {
+        "source": "Sunghwan0112/spritecast",
+        "skills": ["spritecast"],
+        "description": "Game-ready sprites from 3D guides or descriptions."
+      },
+      {
+        "source": "wrong-nebula/sculta",
+        "skills": ["sculta"],
+        "description": "3D/CAD modeling for the sculta MCP."
+      },
+      {
+        "source": "conorbronsdon/avoid-ai-writing",
+        "skills": ["avoid-ai-writing"],
+        "description": "Audit and rewrite AI-sounding prose."
+      },
+      {
+        "source": "blader/humanizer",
+        "skills": ["humanizer"],
+        "description": "Rewrite prose without AI tells."
+      },
+      {
+        "source": "klad-app/klad",
+        "skills": ["klad", "klad-drawing", "klad-pixel"],
+        "description": "2D drawing, animation, and pixel art with the klad MCP."
+      }
+    ]
+  },
+  "mcp": [
+    {
+      "name": "headroom",
+      "config": "mcp.servers.headroom",
+      "command": ["headroom", "mcp", "serve"],
+      "install": "uv tool install headroom-ai",
+      "prerequisites": "Headroom account if the proxy backend requires one."
+    },
+    {
+      "name": "serena",
+      "config": "mcp.servers.serena",
+      "command": ["uvx", "--from", "git+https://github.com/oraios/serena", "serena", "start-mcp-server", "--project-from-cwd", "--context", "agent", "--open-web-dashboard", "False"],
+      "install": "none (uvx resolves the package)",
+      "prerequisites": "uv on PATH."
+    },
+    {
+      "name": "sculta",
+      "config": "mcp.servers.sculta",
+      "command": ["npx", "-y", "-p", "sculta-3d", "sculta-mcp"],
+      "install": "none (npx resolves sculta-3d)",
+      "prerequisites": "Node.js and network access on first launch."
+    },
+    {
+      "name": "crucible",
+      "config": "mcp.servers.crucible",
+      "command": ["npx", "-y", "-p", "@codepawlhq/crucible", "crucible-mcp", "--backend", "gpu", "--memory", "512"],
+      "install": "none (npx resolves @codepawlhq/crucible)",
+      "prerequisites": "NVIDIA Vulkan ICD, ~/.local/bin/chrome-crucible, and OIDN at ~/.local/share/oidn/. Adjust VK_ICD_FILENAMES and OIDN_DENOISE_PATH for another GPU."
+    },
+    {
+      "name": "hyperresearch",
+      "config": "mcp.servers.hyperresearch",
+      "command": ["hyperresearch", "mcp"],
+      "install": "uv tool install hyperresearch",
+      "prerequisites": "Run hyperresearch init in the project before the first research run."
+    },
+    {
+      "name": "klad",
+      "config": "mcp.servers.klad",
+      "command": ["klad", "mcp", "--root", "~/Documents"],
+      "install": "build from https://github.com/klad-app/klad and put klad on PATH",
+      "prerequisites": "Rust toolchain to build; the klad CLI and editor are the same binary."
+    }
+  ],
+  "plugins": [
+    {
+      "name": "superpowers",
+      "source": "git+https://github.com/obra/superpowers.git",
+      "config": "plugins[0]",
+      "note": "Package plugin, installed by OpenCode from the git reference."
+    },
+    {
+      "name": "rtk",
+      "source": "plugins/rtk.ts",
+      "config": "local plugin directory",
+      "requires": "rtk binary"
+    },
+    {
+      "name": "graphify",
+      "source": "plugins/graphify.js",
+      "config": "local plugin directory",
+      "requires": "graphify CLI and graphify-out/graph.json"
+    },
+    {
+      "name": "hallmark",
+      "source": "plugins/hallmark.ts",
+      "config": "local plugin directory",
+      "requires": "hallmark skill from Nutlope/hallmark"
+    },
+    {
+      "name": "EGM",
+      "source": "agents/egm.md, agents/egm-*.md, egm/",
+      "config": "agents directory and skills path",
+      "requires": "none beyond the setup payload"
+    }
+  ]
+}

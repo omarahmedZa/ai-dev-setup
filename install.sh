@@ -23,6 +23,7 @@ FORCE=false
 CONFIG_ONLY=false
 # shellcheck disable=SC2034 # consumed by later installation stages
 WITH_HEADROOM=false
+WITH_SKILL_LIBRARY=false
 DOCTOR=false
 HELP=false
 
@@ -49,6 +50,9 @@ Options:
   --with-headroom  After the config install, run
                    `headroom deploy --target opencode --port 8787`, then
                    re-assert the repo config
+  --with-skill-library
+                   Install every external skill in references/catalog.json
+                   (the creative, 3D, research, and writing library)
   --doctor         Run checks only; exit non-zero on failure
   --help           Show this help and exit
 EOF
@@ -88,7 +92,7 @@ check_node() {
 
 check_payload() {
   local dir
-  for dir in config plugins skills commands agents egm delegate; do
+  for dir in config plugins skills commands agents egm references scripts delegate; do
     if [[ ! -d "$ROOT/$dir" ]]; then
       die "not a complete checkout: $ROOT/$dir is missing"
     fi
@@ -155,6 +159,7 @@ parse_args() {
       --force) FORCE=true ;;
       --config-only) CONFIG_ONLY=true ;;
       --with-headroom) WITH_HEADROOM=true ;;
+      --with-skill-library) WITH_SKILL_LIBRARY=true ;;
       --doctor) DOCTOR=true ;;
       --help | -h) HELP=true ;;
       --)
@@ -350,6 +355,20 @@ install_skills() {
   printf '%d skills present\n' "$count"
 }
 
+# install_skill_library: opt-in provisioning of every external skill in
+# references/catalog.json. The script is idempotent and reuses the caller's
+# dry-run/force intent.
+install_skill_library() {
+  [[ "$WITH_SKILL_LIBRARY" == true ]] || return 0
+
+  local -a args=()
+  [[ "$DRY_RUN" == true ]] && args+=(--dry-run)
+  [[ "$FORCE" == true ]] && args+=(--force)
+
+  bash "$ROOT/scripts/install-skill-library.sh" "${args[@]}" ||
+    die "skill library install failed"
+}
+
 # build_file_map: src|dest pairs for the config payload. Recursion over
 # plugins/, skills/, and commands/ preserves relative paths (including dotfiles).
 build_file_map() {
@@ -395,6 +414,7 @@ install_all() {
     remove_stale "$CFG/opencode.jsonc.headroom-backup"
     ensure_plugin_deps
     install_skills
+    install_skill_library
     deploy_headroom
     return 0
   fi
@@ -413,6 +433,7 @@ install_all() {
 
   ensure_plugin_deps
   install_skills
+  install_skill_library
   deploy_headroom
   tighten_permissions
 
@@ -430,6 +451,8 @@ Next steps (run these manually):
   - opencode auth login
   - headroom: sign in to your headroom account if the proxy backend requires one
   - GitHub over HTTPS: authenticate with `gh auth login`
+  - full external skill library: ./scripts/install-skill-library.sh
+    (or re-run ./install.sh --with-skill-library)
 EOF
 }
 

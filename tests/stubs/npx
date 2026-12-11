@@ -11,6 +11,27 @@ case "${1:-}" in
     ;;
 esac
 
+# Create a directory for every explicit --skill, so catalog installs are
+# idempotent in the test sandbox.
+previous=""
+for arg in "$@"; do
+  if [ "$previous" = "--skill" ]; then
+    old_ifs=$IFS
+    IFS=','
+    for name in $arg; do
+      case "$name" in
+        *'*'*) ;;
+        *)
+          mkdir -p "$skills/$name"
+          : > "$skills/$name/SKILL.md"
+          ;;
+      esac
+    done
+    IFS=$old_ifs
+  fi
+  previous=$arg
+done
+
 case "$*" in
   *amElnagdy/delegate-skills*)
     mkdir -p "$skills/opencode-delegate" "$skills/delegate-setup"

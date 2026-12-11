@@ -23,7 +23,7 @@ FORCE=false
 CONFIG_ONLY=false
 # shellcheck disable=SC2034 # consumed by later installation stages
 WITH_HEADROOM=false
-WITH_SKILL_LIBRARY=false
+WITH_SKILL_LIBRARY=true
 DOCTOR=false
 HELP=false
 
@@ -52,7 +52,10 @@ Options:
                    re-assert the repo config
   --with-skill-library
                    Install every external skill in references/catalog.json
-                   (the creative, 3D, research, and writing library)
+                   (default; accepted for compatibility)
+  --without-skill-library
+                   Skip the external skill library and install only the
+                   vendored skills plus delegation support
   --doctor         Run checks only; exit non-zero on failure
   --help           Show this help and exit
 EOF
@@ -160,6 +163,7 @@ parse_args() {
       --config-only) CONFIG_ONLY=true ;;
       --with-headroom) WITH_HEADROOM=true ;;
       --with-skill-library) WITH_SKILL_LIBRARY=true ;;
+      --without-skill-library) WITH_SKILL_LIBRARY=false ;;
       --doctor) DOCTOR=true ;;
       --help | -h) HELP=true ;;
       --)
@@ -451,9 +455,13 @@ Next steps (run these manually):
   - opencode auth login
   - headroom: sign in to your headroom account if the proxy backend requires one
   - GitHub over HTTPS: authenticate with `gh auth login`
-  - full external skill library: ./scripts/install-skill-library.sh
-    (or re-run ./install.sh --with-skill-library)
 EOF
+
+  if [[ "$WITH_SKILL_LIBRARY" != true ]]; then
+    cat <<'EOF'
+  - full external skill library: ./scripts/install-skill-library.sh
+EOF
+  fi
 }
 
 PASS_COUNT=0

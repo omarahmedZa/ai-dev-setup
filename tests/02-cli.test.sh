@@ -3,7 +3,8 @@
 test_help_lists_every_flag() {
   new_sandbox; run_install --help
   assert_exit 0
-  for f in --dry-run --force --config-only --with-headroom --with-skill-library --doctor; do
+  for f in --dry-run --force --config-only --with-headroom --with-skill-library \
+           --without-skill-library --doctor; do
     assert_contains "$OUT" "$f"
   done
 }

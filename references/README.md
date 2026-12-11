@@ -47,7 +47,8 @@ Install or check the external library:
 ./scripts/install-skill-library.sh --check   # report missing skills
 ./scripts/install-skill-library.sh           # install what is missing
 ./scripts/install-skill-library.sh --force   # refresh everything
-./install.sh --with-skill-library            # same, during setup
+./install.sh                                 # installs the library by default
+./install.sh --without-skill-library         # skip the external library
 ```
 
 ## MCP servers

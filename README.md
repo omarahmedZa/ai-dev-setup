@@ -40,10 +40,11 @@ Other steps:
   (22 skills) and `vercel-labs/skills@find-skills`, installed globally under
   `~/.agents/skills/`. When all three expected skill trees already exist and
   `--force` is not set, this step is skipped and prints `skills up to date`.
-- **Full skill library** with `--with-skill-library`: every external source in
+- **Full skill library** by default: every external source in
   `references/catalog.json` (creative, 3D, research, writing, and the klad
   skills). The same work is available as
-  `./scripts/install-skill-library.sh`.
+  `./scripts/install-skill-library.sh`. Skip it with
+  `--without-skill-library` for a lean setup.
 - **Stale cleanup**: an old `~/.config/opencode/opencode.json` (the V1 file that
   could re-merge conflicting settings) and `opencode.jsonc.headroom-backup` are
   backed up and removed.
@@ -81,9 +82,12 @@ gh auth login                        # GitHub.com -> HTTPS; authenticate once
 gh repo clone omarahmedZa/ai-dev-setup
 cd ai-dev-setup
 ./install.sh --dry-run   # optional: print the plan, write nothing
-./install.sh
+./install.sh             # config plus the full external skill library
 ./install.sh --doctor
 ```
+
+Use `./install.sh --without-skill-library` if you want only the vendored
+skills and delegation support.
 
 If `gh` is not installed, or you already have an SSH key registered with GitHub,
 clone over SSH instead:
@@ -106,7 +110,8 @@ actions without touching disk.
 | `--force` | Overwrite destinations that differ from the repository. A backup is still taken first. |
 | `--config-only` | Skip binary installation; still do config, plugins, npm install, skills, and delegation lanes. |
 | `--with-headroom` | After the config install, run `headroom deploy --target opencode --port 8787`, then re-assert the repository `opencode.jsonc` so the repo version always wins. A deploy failure only warns. |
-| `--with-skill-library` | Install every external skill in `references/catalog.json` (the creative, 3D, research, and writing library). Idempotent; combine with `--force` to refresh sources. |
+| `--with-skill-library` | Install every external skill in `references/catalog.json`. This is the default; the flag is accepted for compatibility. Idempotent; combine with `--force` to refresh sources. |
+| `--without-skill-library` | Skip the external skill library and install only the vendored skills plus delegation support. |
 | `--doctor` | Run checks only, print `PASS`/`FAIL` lines, and exit non-zero if any check fails. |
 | `--help`, `-h` | Print usage and exit. |
 
@@ -193,10 +198,11 @@ is the readable view with prerequisites.
 ./scripts/install-skill-library.sh --force   # refresh every source
 ```
 
-The base install provisions the vendored skills and the delegation support
-skills. The wider library is opt-in because some sources are large
-(`spritecast`, `huashu-art-motion`, `motionmaxxing`). Use
-`./install.sh --with-skill-library` to install it in the same run.
+The default install provisions the vendored skills and the full external
+library. Some sources are large (`spritecast`, `huashu-art-motion`,
+`motionmaxxing`), so a first run needs network access and roughly 250 MB in
+`~/.agents/skills`. Use `./install.sh --without-skill-library` for a lean
+setup.
 
 ## Optional toolchain
 
@@ -247,7 +253,7 @@ The installer prints these at the end of a real run:
 3. `gh auth login` — authenticate GitHub if you did not already do so before
    cloning (the primary quick start does); needed for HTTPS pushes.
 4. `./scripts/install-skill-library.sh` — install the full external skill
-   library if you did not use `--with-skill-library`.
+   library if you used `--without-skill-library`.
 
 ## Doctor
 

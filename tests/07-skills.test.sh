@@ -16,6 +16,23 @@ test_find_skills_installs() {
   assert_file_exists "$HOME/.agents/skills/find-skills/SKILL.md"
 }
 
+test_default_installs_skill_library() {
+  new_sandbox; run_install --config-only --force
+  assert_exit 0
+  assert_file_exists "$HOME/.agents/skills/hallmark/SKILL.md"
+  assert_file_exists "$HOME/.agents/skills/antialgorithm/SKILL.md"
+  assert_file_exists "$HOME/.agents/skills/klad/SKILL.md"
+}
+
+test_without_skill_library_skips_external_library() {
+  new_sandbox; run_install --config-only --without-skill-library --force
+  assert_exit 0
+  assert_file_exists "$HOME/.agents/skills/opencode-delegate/SKILL.md"
+  assert_file_exists "$HOME/.agents/skills/find-skills/SKILL.md"
+  assert_file_missing "$HOME/.agents/skills/hallmark"
+  assert_file_missing "$HOME/.agents/skills/klad"
+}
+
 test_with_skill_library_installs_catalog() {
   new_sandbox; run_install --config-only --with-skill-library --force
   assert_exit 0
